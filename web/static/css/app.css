@@ -70,6 +70,26 @@ body {
   font-size: 0.85rem;
 }
 
+#diff-stats {
+  display: flex;
+  gap: 0.5rem;
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.diff-stats-added {
+  color: #3fb950;
+}
+
+.diff-stats-removed {
+  color: #f85149;
+}
+
 #whitespace-toggle {
   margin-left: auto;
   display: flex;

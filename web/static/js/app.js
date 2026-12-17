@@ -39,7 +39,7 @@ const App = {
         API.getDiff(null, { ignoreWhitespace: this.ignoreWhitespace }),
         this.loadCommitDiff(firstCommit.sha),
       ]);
-      this.fullDiff = fullDiff;
+      this.setFullDiff(fullDiff);
     } else {
       await this.loadFullDiff();
     }
@@ -96,7 +96,11 @@ const App = {
   async reloadCurrentDiff() {
     this.flushPendingEdits();
     if (Sidebar.activeCommitSHA) {
-      await this.loadCommitDiff(Sidebar.activeCommitSHA);
+      const [fullDiff] = await Promise.all([
+        API.getDiff(null, { ignoreWhitespace: this.ignoreWhitespace }),
+        this.loadCommitDiff(Sidebar.activeCommitSHA),
+      ]);
+      this.setFullDiff(fullDiff);
     } else {
       await this.loadFullDiff();
     }
@@ -204,9 +208,41 @@ const App = {
   async loadFullDiff() {
     this.removeCommitHeader();
     const diff = await API.getDiff(null, { ignoreWhitespace: this.ignoreWhitespace });
-    this.fullDiff = diff;
+    this.setFullDiff(diff);
     this.renderDiff(diff);
     window.scrollTo({ top: 0 });
+  },
+
+  setFullDiff(diff) {
+    this.fullDiff = diff;
+    this.renderDiffStats(diff);
+  },
+
+  renderDiffStats(diff) {
+    const { added, removed } = this.countChangedLines(diff);
+    const stats = document.getElementById('diff-stats');
+    stats.querySelector('.diff-stats-added').textContent = `+${added}`;
+    stats.querySelector('.diff-stats-removed').textContent = `−${removed}`;
+    stats.title = `${added} ${added === 1 ? 'line' : 'lines'} added, ${removed} ${removed === 1 ? 'line' : 'lines'} removed across the branch`;
+    stats.hidden = false;
+  },
+
+  countChangedLines(diff) {
+    let added = 0;
+    let removed = 0;
+    let inHunk = false;
+    for (const line of diff.split('\n')) {
+      if (line.startsWith('diff --git ')) {
+        inHunk = false;
+      } else if (line.startsWith('@@')) {
+        inHunk = true;
+      } else if (inHunk && line.startsWith('+')) {
+        added++;
+      } else if (inHunk && line.startsWith('-')) {
+        removed++;
+      }
+    }
+    return { added, removed };
   },
 
   async loadCommitDiff(sha) {
