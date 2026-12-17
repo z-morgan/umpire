@@ -96,7 +96,11 @@ const App = {
   async reloadCurrentDiff() {
     this.flushPendingEdits();
     if (Sidebar.activeCommitSHA) {
-      await this.loadCommitDiff(Sidebar.activeCommitSHA);
+      const [fullDiff] = await Promise.all([
+        API.getDiff(null, { ignoreWhitespace: this.ignoreWhitespace }),
+        this.loadCommitDiff(Sidebar.activeCommitSHA),
+      ]);
+      this.setFullDiff(fullDiff);
     } else {
       await this.loadFullDiff();
     }
