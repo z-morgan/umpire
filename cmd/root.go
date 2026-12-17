@@ -20,9 +20,10 @@ import (
 )
 
 var (
-	flagBase string
-	flagHead string
-	flagPort int
+	flagBase             string
+	flagHead             string
+	flagPort             int
+	flagIgnoreWhitespace bool
 )
 
 func SetVersion(v string) {
@@ -40,6 +41,14 @@ func init() {
 	rootCmd.Flags().StringVar(&flagBase, "base", "main", "base branch to diff against")
 	rootCmd.Flags().StringVar(&flagHead, "head", "", "head ref to review (default: current branch)")
 	rootCmd.Flags().IntVar(&flagPort, "port", 0, "port to serve on (default: auto)")
+	rootCmd.Flags().BoolVarP(&flagIgnoreWhitespace, "ignore-whitespace", "w", false, "open the review with whitespace-only changes hidden")
+}
+
+func reviewURL(serverURL string, ignoreWhitespace bool) string {
+	if ignoreWhitespace {
+		return serverURL + "/?w=1"
+	}
+	return serverURL
 }
 
 func Execute() error {
@@ -121,7 +130,7 @@ func runReview(cmd *cobra.Command, args []string) error {
 
 	server.RegisterAPI(srv.Mux(), rc)
 
-	url := srv.URL()
+	url := reviewURL(srv.URL(), flagIgnoreWhitespace)
 
 	fmt.Fprintln(os.Stderr, "")
 	fmt.Fprintf(os.Stderr, "  umpire — local code review\n")

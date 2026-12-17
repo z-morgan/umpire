@@ -21,9 +21,10 @@ This diffs the current branch against `main`, opens a browser with the review UI
 ### Flags
 
 ```
---base string   base branch to diff against (default "main")
---head string   head ref to review (default: current branch)
---port int      port to serve on (default: auto)
+--base string             base branch to diff against (default "main")
+--head string             head ref to review (default: current branch)
+--port int                port to serve on (default: auto)
+-w, --ignore-whitespace   open the review with whitespace-only changes hidden
 ```
 
 ### Examples
